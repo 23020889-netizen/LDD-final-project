@@ -1,0 +1,16 @@
+# sản phẩm biên dịch Kbuild
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+.module-common.o
+Module.symvers
+modules.order
+.tmp_versions/
+# chương trình test đã biên dịch
+tests/sbpipe_test
+tests/sbpipe_stress
+mutants/
+# log của các lần chạy thử (giữ lại log lần cuối bằng cách copy ra thư mục khác)
+logs/
