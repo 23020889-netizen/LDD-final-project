@@ -30,7 +30,9 @@
 #include <linux/wait.h>
 #include <linux/poll.h>
 #include <linux/slab.h>
+#include <linux/mm.h>
 #include <linux/minmax.h>
+#include <linux/version.h>
 
 #define DRIVER_NAME        "sbpipe"
 #define SBPIPE_NR_DEVS     2
@@ -322,7 +324,11 @@ static const struct file_operations sbpipe_fops = {
 /* ------------------------------------------------------------------ */
 /* Khởi tạo / giải phóng                                               */
 /* ------------------------------------------------------------------ */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0)
 static char *sbpipe_devnode(const struct device *dev, umode_t *mode)
+#else
+static char *sbpipe_devnode(struct device *dev, umode_t *mode)
+#endif
 {
 	if (mode)
 		*mode = 0666;   /* cho phép người dùng thường đọc/ghi khi thử nghiệm */
@@ -392,7 +398,11 @@ static int __init sbpipe_init(void)
 	if (ret < 0)
 		return ret;
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 	sbpipe_class = class_create(DRIVER_NAME);
+#else
+	sbpipe_class = class_create(THIS_MODULE, DRIVER_NAME);
+#endif
 	if (IS_ERR(sbpipe_class)) {
 		ret = PTR_ERR(sbpipe_class);
 		goto err_region;
